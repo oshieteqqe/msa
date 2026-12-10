@@ -139,6 +139,7 @@
             create.Name = "create";
             create.Size = new Size(29, 22);
             create.Text = "create";
+            create.Click += create_Click;
             // 
             // open
             // 
@@ -147,6 +148,7 @@
             open.Name = "open";
             open.Size = new Size(29, 22);
             open.Text = "open";
+            open.Click += open_Click;
             // 
             // save
             // 
@@ -155,6 +157,7 @@
             save.Name = "save";
             save.Size = new Size(29, 22);
             save.Text = "save";
+            save.Click += save_Click;
             // 
             // save_as
             // 
@@ -163,6 +166,7 @@
             save_as.Name = "save_as";
             save_as.Size = new Size(29, 22);
             save_as.Text = "save_as";
+            save_as.Click += save_as_Click;
             // 
             // Form1
             // 
