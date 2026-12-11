@@ -8,6 +8,10 @@ namespace MSA
     public partial class Form1 : Form
     {
         private BindingList<Product> products;
+        private BindingSource bindingSource = new BindingSource();
+        private string _sort = ""; 
+        private string _filter = "";
+
         private string? _currentFilePath = null;
 
 
@@ -26,7 +30,8 @@ namespace MSA
         private void Form1_Load(object sender, EventArgs e)
         {
             products = new BindingList<Product>();
-            dataGridView1.DataSource = products;
+            RefreshView();
+            dataGridView1.DataSource = bindingSource;
             UpdateTitle();
         }
 
@@ -53,6 +58,29 @@ namespace MSA
             }
         }
 
+        private void RefreshView()
+        {
+            IEnumerable<Product> view = products;
+
+            if (!string.IsNullOrWhiteSpace(_filter))
+            {
+                string f = _filter.Trim();
+                view = view.Where(p =>
+                    (p.Name ?? "").IndexOf(f, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (p.Category ?? "").IndexOf(f, StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+
+            view = _sort switch
+            {
+                "Price ASC" => view.OrderBy(p => p.Price),
+                "Price DESC" => view.OrderByDescending(p => p.Price),
+                "Name ASC" => view.OrderBy(p => p.Name),
+                _ => view
+            };
+
+            bindingSource.DataSource = new BindingList<Product>(view.ToList());
+        }
+
         //лево меню
         private void b_add_Click(object sender, EventArgs e)
         {
@@ -62,6 +90,7 @@ namespace MSA
             {
 
                 products.Add(product_form.ResultProduct);
+                RefreshView();
             }
         }
 
@@ -75,6 +104,7 @@ namespace MSA
                 {
                     int index = products.IndexOf(selectedProduct);
                     products[index] = product_form.ResultProduct;
+                    RefreshView();
                 }
             }
             else
@@ -97,6 +127,7 @@ namespace MSA
                 if (result == DialogResult.Yes)
                 {
                     products.Remove(selectedProduct);
+                    RefreshView();
                 }
             }
             else
@@ -119,6 +150,8 @@ namespace MSA
 
             products.Clear();
             Product.ResetCounter(0);
+            _sort = ""; _filter = ""; txtFilter.Text = ""; 
+            RefreshView();
             _currentFilePath = null;
             UpdateTitle();
         }
@@ -141,7 +174,8 @@ namespace MSA
                     if (loadedList != null)
                     {
                         products = new BindingList<Product>(loadedList);
-                        dataGridView1.DataSource = products;
+                        _sort = ""; _filter = ""; txtFilter.Text = "";  
+                        RefreshView();
 
                         int maxId = loadedList.Count > 0 ? loadedList.Max(p => p.Id) : 0;
                         Product.ResetCounter(maxId);
@@ -191,6 +225,25 @@ namespace MSA
                 UpdateTitle();
             }
         }
+
+        //filter and sort
+        private void btnApplyFilter_Click(object sender, EventArgs e)
+        {
+            _filter = txtFilter.Text;
+            RefreshView();
+        }
+
+        private void btnClearFilter_Click(object sender, EventArgs e)
+        {
+            txtFilter.Text = string.Empty;
+            _filter = string.Empty;
+            RefreshView();
+        }
+
+        private void btnSortPriceAsc_Click(object sender, EventArgs e) { _sort = "Price ASC"; RefreshView(); }
+        private void btnSortPriceDesc_Click(object sender, EventArgs e) { _sort = "Price DESC"; RefreshView(); }
+        private void btnSortName_Click(object sender, EventArgs e) { _sort = "Name ASC"; RefreshView(); }
+
     }
 
 
